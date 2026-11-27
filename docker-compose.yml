@@ -6,5 +6,5 @@ services:
       dockerfile: Dockerfile
     restart: unless-stopped
     ports:
-      # Bisa diganti ke "127.0.0.1:3013:80" setelah domain HTTPS aktif agar port 3013 hanya diakses lewat Nginx host
-      - "3013:80"
+      # Bisa diganti ke "127.0.0.1:3014:80" setelah domain HTTPS aktif agar port 3014 hanya diakses lewat Nginx host
+      - "3014:80"
