@@ -1,9 +1,9 @@
 import React from 'react';
 import {
   BarChart3,
-  Box,
   ChevronLeft,
   ChevronRight,
+  Factory,
   MapPin,
   RefreshCw,
   ShieldCheck,
@@ -30,9 +30,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   const items: Array<{ id: NavSection; label: string; icon: React.ReactNode }> = [
     {
-      id: 'overview',
-      label: t.navOverview,
-      icon: <Box className="w-4 h-4 stroke-[1.75] shrink-0" />,
+      id: 'ipal',
+      label: t.navIpal,
+      icon: <Factory className="w-4 h-4 stroke-[1.75] shrink-0" />,
     },
     {
       id: 'analytics',

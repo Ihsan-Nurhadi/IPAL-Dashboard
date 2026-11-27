@@ -1,34 +1,31 @@
 import React, { useEffect, useState } from 'react';
 import { Calendar, Clock, Radio, Wifi, X } from 'lucide-react';
 import {
-  IndustryPresetId,
   Language,
   NavSection,
   ParameterKey,
   SensorRecord,
-  SubsystemId,
   ThemeMode,
 } from './types/sparing';
 import { RAW_SENSOR_RECORDS } from './data/mockSparingData';
 import { translations } from './i18n/translations';
 import { TopBar } from './components/layout/TopBar';
 import { Sidebar } from './components/layout/Sidebar';
-import { OverviewView } from './components/overview/OverviewView';
+import { IpalPlantView } from './components/ipal/IpalPlantView';
 import { AnalyticsView } from './components/analytics/AnalyticsView';
 import { SystemView } from './components/system/SystemView';
 import { LocationWeatherView } from './components/location/LocationWeatherView';
+import { IpalUnitId } from './types/ipal';
 
 export const App: React.FC = () => {
   // Default language ID with switch to EN; Default theme Matte Light with switch to Matte Dark
   const [lang, setLang] = useState<Language>('id');
   const [theme, setTheme] = useState<ThemeMode>('light');
-  const [activeNav, setActiveNav] = useState<NavSection>('overview');
+  const [activeNav, setActiveNav] = useState<NavSection>('ipal');
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
 
-  // 3D Tower & Parameter Interactive State (aligned with reference sample)
-  const [industryPreset, setIndustryPreset] = useState<IndustryPresetId>('all_5');
-  const [selectedSubsystem, setSelectedSubsystem] = useState<SubsystemId>('all');
-  const [selectedParam, setSelectedParam] = useState<ParameterKey>('cod');
+  // 3D IPAL Plant Selected Unit
+  const [selectedIpalUnit, setSelectedIpalUnit] = useState<IpalUnitId>('all');
 
   // Live sensor simulation (gentle, realistic industrial drift)
   const [rawRecords, setRawRecords] = useState<SensorRecord[]>(RAW_SENSOR_RECORDS);
@@ -135,18 +132,13 @@ export const App: React.FC = () => {
 
         <div className="flex-1 flex flex-col min-w-0">
           <main className="flex-1 p-4 lg:p-5 overflow-y-auto">
-            {activeNav === 'overview' && (
-              <OverviewView
+            {activeNav === 'ipal' && (
+              <IpalPlantView
                 lang={lang}
                 theme={theme}
                 liveValues={liveValues}
-                historyRecords={rawRecords}
-                industryPreset={industryPreset}
-                selectedSubsystem={selectedSubsystem}
-                selectedParam={selectedParam}
-                onChangePreset={setIndustryPreset}
-                onSelectSubsystem={setSelectedSubsystem}
-                onSelectParam={setSelectedParam}
+                selectedUnit={selectedIpalUnit}
+                onSelectUnit={setSelectedIpalUnit}
               />
             )}
 

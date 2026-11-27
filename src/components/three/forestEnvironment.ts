@@ -217,7 +217,17 @@ function buildRealisticTreeArchetype(
   return tree;
 }
 
-export function createForestTreesGroup(disposables: Array<{ dispose: () => void }>): {
+export interface ForestTreeOptions {
+  targetTrees?: number;
+  minDist?: number;
+  maxDist?: number;
+  excludeFn?: (x: number, z: number) => boolean;
+}
+
+export function createForestTreesGroup(
+  disposables: Array<{ dispose: () => void }>,
+  options?: ForestTreeOptions
+): {
   group: THREE.Group;
   setDarkMode: (isDark: boolean) => void;
 } {
@@ -249,18 +259,24 @@ export function createForestTreesGroup(disposables: Array<{ dispose: () => void 
 
   let placed = 0;
   let attempts = 0;
-  const targetTrees = 52;
+  const targetTrees = options?.targetTrees ?? 52;
+  const minDist = options?.minDist ?? 10.5;
+  const spanDist = (options?.maxDist ?? 44.5) - minDist;
 
-  while (placed < targetTrees && attempts < 500) {
+  while (placed < targetTrees && attempts < 800) {
     attempts++;
     const angle = rand() * Math.PI * 2;
-    const dist = 10.5 + rand() * 34;
+    const dist = minDist + rand() * spanDist;
     const x = Math.cos(angle) * dist;
     const z = Math.sin(angle) * dist;
 
-    // Exclude river channel corridor & close station clearance
-    if (z > -5.6 && z < 0.2 && Math.abs(x) < 28) continue;
-    if (Math.hypot(x, z) < 9.5) continue;
+    if (options?.excludeFn) {
+      if (options.excludeFn(x, z)) continue;
+    } else {
+      // Exclude river channel corridor & close station clearance
+      if (z > -5.6 && z < 0.2 && Math.abs(x) < 28) continue;
+      if (Math.hypot(x, z) < 9.5) continue;
+    }
 
     const proto = archetypes[placed % archetypes.length];
     const treeClone = proto.clone();
@@ -390,9 +406,16 @@ void main() {
 }
 `;
 
+export interface InstancedGrassOptions {
+  fieldSize?: number;
+  targetBlades?: number;
+  excludeFn?: (x: number, z: number) => boolean;
+}
+
 export function createInstancedGrass(
   loader: THREE.TextureLoader,
-  disposables: Array<{ dispose: () => void }>
+  disposables: Array<{ dispose: () => void }>,
+  options?: InstancedGrassOptions
 ): {
   mesh: THREE.Mesh;
   update: (timeSec: number) => void;
@@ -416,21 +439,26 @@ export function createInstancedGrass(
   const halfSin: number[] = [];
   const halfCos: number[] = [];
 
-  const targetBlades = 13500;
+  const fieldSize = options?.fieldSize ?? 68;
+  const targetBlades = options?.targetBlades ?? 13500;
   let count = 0;
   let tries = 0;
   const minTilt = -0.24;
   const maxTilt = 0.24;
 
-  while (count < targetBlades && tries < targetBlades * 3) {
+  while (count < targetBlades && tries < targetBlades * 4) {
     tries++;
-    const x = (rand() - 0.5) * 68;
-    const z = (rand() - 0.5) * 68;
+    const x = (rand() - 0.5) * fieldSize;
+    const z = (rand() - 0.5) * fieldSize;
 
-    // Exclude river channel + concrete embankments
-    if (z > -4.35 && z < -0.72) continue;
-    // Exclude concrete SPARING platform footprint
-    if (Math.abs(x) < 2.95 && z > -1.2 && z < 1.45) continue;
+    if (options?.excludeFn) {
+      if (options.excludeFn(x, z)) continue;
+    } else {
+      // Exclude river channel + concrete embankments
+      if (z > -4.35 && z < -0.72) continue;
+      // Exclude concrete SPARING platform footprint
+      if (Math.abs(x) < 2.95 && z > -1.2 && z < 1.45) continue;
+    }
 
     offsets.push(x, 0, z);
 
@@ -506,7 +534,7 @@ export function createInstancedGrass(
    at the Intake Sluice Gate and around the 4 submerged Sampling Probes.
 ============================================================================ */
 
-function createFlowTexture(disposables: Array<{ dispose: () => void }>): THREE.CanvasTexture {
+export function createFlowTexture(disposables: Array<{ dispose: () => void }>): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
   canvas.height = 256;
@@ -550,7 +578,7 @@ function createFlowTexture(disposables: Array<{ dispose: () => void }>): THREE.C
   return tex;
 }
 
-function createDropletTexture(disposables: Array<{ dispose: () => void }>): THREE.CanvasTexture {
+export function createDropletTexture(disposables: Array<{ dispose: () => void }>): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 32;
   canvas.height = 32;

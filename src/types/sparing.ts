@@ -3,7 +3,7 @@ export type ThemeMode = 'light' | 'dark';
 
 export type ParameterKey = 'ph' | 'cod' | 'tss' | 'nh3n' | 'debit';
 
-export type NavSection = 'overview' | 'analytics' | 'system' | 'location';
+export type NavSection = 'ipal' | 'analytics' | 'system' | 'location';
 export type AnalyticsTab = 'chart' | 'raw' | 'average' | 'report' | 'performance';
 
 export type SubsystemId =

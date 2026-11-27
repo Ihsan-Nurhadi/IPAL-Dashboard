@@ -1,10 +1,10 @@
 services:
-  sparing-dashboard:
-    container_name: sparing-dashboard
+  ipal-dashboard:
+    container_name: ipal-dashboard
     build:
       context: .
       dockerfile: Dockerfile
     restart: unless-stopped
     ports:
-      # Bisa diganti ke "127.0.0.1:3009:80" setelah domain HTTPS aktif agar port 3009 hanya diakses lewat Nginx host
-      - "3009:80"
+      # Bisa diganti ke "127.0.0.1:3013:80" setelah domain HTTPS aktif agar port 3013 hanya diakses lewat Nginx host
+      - "3013:80"
